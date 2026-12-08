@@ -9,7 +9,7 @@
 | 時間（台灣） | 在哪 | 做什麼 |
 |---|---|---|
 | 06:20 | GitHub Actions（`.github/workflows/digest.yml`） | 產生晨報，上傳到 Google Drive 的 `晨報/`，刪除超過 14 天的晨報 |
-| 07:00 | Windows 筆電（MAV-LAPTOP）的工作排程器「晨報同步」 | `rclone sync` 把 `晨報/` 同步到 `D:\晨報\`，用 Calibre 開 |
+| 07:00 | Windows 工作機（MAV-LAPTOP）的工作排程器「晨報同步」 | `rclone sync` 把 `晨報/` 同步到 `D:\晨報\`，用 Calibre 開 |
 
 GitHub 排程在尖峰時段可能延遲 10～30 分鐘。
 
