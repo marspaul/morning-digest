@@ -67,6 +67,7 @@ output:
 
 opml: feedly.opml          # Feedly 匯出的訂閱，放在專案目錄
 opml_skip_folders: [2ch, 攝影, 旅遊, 星座, fun, friends, History, Design]
+exclude_feeds: [36kr.com]   # 網址含這些字的來源不抓（36氪會擋自動程式，抓不到全文）
 
 upload:
   local_dirs: []          # 例如 D:/Dropbox/晨報（同步軟體會幫你上傳）

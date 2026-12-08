@@ -69,6 +69,8 @@ def main():
     skip = set(cfg.get("opml_skip_folders") or [])
     opml_feeds = [f for f in load_opml(ROOT / cfg.get("opml", "feedly.opml")) if f["category"] not in skip]
     cfg["feeds"] = merge_feeds(cfg["feeds"], opml_feeds)
+    excluded = cfg.get("exclude_feeds") or []
+    cfg["feeds"] = [f for f in cfg["feeds"] if not any(x in f["url"] for x in excluded)]
 
     seen_path = ROOT / "state" / "seen.json"
     seen_path.parent.mkdir(exist_ok=True)
