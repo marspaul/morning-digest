@@ -61,7 +61,7 @@ def index_page(date_text, groups, pages):
 
 def build_epub(items, path, date_text, tz):
     book = epub.EpubBook()
-    book.set_identifier(f"morning-digest-{path.stem}")
+    book.set_identifier(f"morning-{path.stem}")  # 每個檔案不同 ID，Calibre 才不會把同一天的重跑當成同一本
     book.set_title(f"晨報 {date_text}")
     book.set_language("zh-TW")
     book.add_author("morning-digest")
