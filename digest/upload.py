@@ -1,6 +1,7 @@
 import logging
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -38,6 +39,12 @@ def upload(path, up_cfg):
     return ok
 
 
+def remote_has(remote, name):
+    result = subprocess.run(["rclone", "lsf", remote, "--files-only", "--include", name],
+                            capture_output=True, text=True)
+    return result.returncode == 0 and name in result.stdout.split()
+
+
 def pull_state(remote, local_path):
     """從雲端取回已讀紀錄；雲端還沒有就當作第一次跑"""
     result = subprocess.run(["rclone", "copyto", f"{remote}/{local_path.name}", str(local_path)],
@@ -58,7 +65,11 @@ def push_state(local_path, remote):
 
 
 def cleanup(out_dir, keep_days):
-    files = sorted(Path(out_dir).glob("digest-*.epub"))
-    for old in files[:-keep_days] if keep_days > 0 else []:
-        old.unlink()
-        log.info("刪除舊檔 %s", old.name)
+    """刪除超過 keep_days 天的本機檔（同一天重跑會有多個檔，所以看時間不看個數）"""
+    if keep_days <= 0:
+        return
+    cutoff = time.time() - keep_days * 86400
+    for old in Path(out_dir).glob("digest-*.epub"):
+        if old.stat().st_mtime < cutoff:
+            old.unlink()
+            log.info("刪除舊檔 %s", old.name)

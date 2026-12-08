@@ -14,7 +14,7 @@ from .fetch import fetch_all
 from .opml import load_opml, merge_feeds
 from .rank import Gemini, score_with_gemini, score_with_keywords, select, summarize_with_gemini
 from .collect import PUBLIC_LOG
-from .upload import cleanup, pull_state, push_state, upload
+from .upload import cleanup, pull_state, push_state, remote_has, upload
 
 TAIPEI = timezone(timedelta(hours=8))
 ROOT = Path(__file__).resolve().parent.parent
@@ -112,6 +112,9 @@ def main():
     out_dir = ROOT / cfg["output"]["dir"]
     out_dir.mkdir(exist_ok=True)
     out_path = out_dir / f"digest-{date_text}.epub"
+    remotes = [] if args.no_upload else cfg["upload"].get("rclone_remotes") or []
+    if out_path.exists() or any(remote_has(r, out_path.name) for r in remotes):
+        out_path = out_dir / f"digest-{date_text}-{now.strftime('%H%M')}.epub"  # 同一天重跑不覆蓋
     build_epub(chosen, out_path, now.strftime("%Y-%m-%d"), TAIPEI)
 
     ok = True
