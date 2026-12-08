@@ -1,0 +1,9 @@
+EbookLib==0.21
+feedparser==6.0.14
+google-genai==3.7.0
+lxml==6.2.1
+pillow==13.0.0
+PySocks==1.7.1
+PyYAML==6.0.4
+requests==2.34.2
+trafilatura==2.4.0

@@ -1,0 +1,68 @@
+name: 晨報
+
+on:
+  schedule:
+    - cron: "20 22 * * *"   # 台灣時間 06:20
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 保活：必要時推空 commit
+  actions: write    # 保活：重新啟用排程
+
+concurrency:
+  group: digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DIGEST_PUBLIC_LOG: "1"
+      TZ: Asia/Taipei
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: 安裝套件
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+
+      - name: 寫入 Secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FEEDLY_OPML: ${{ secrets.FEEDLY_OPML }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > secrets.env
+          printf '%s' "$FEEDLY_OPML" > feedly.opml
+          mkdir -p ~/.config/rclone
+          printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+
+      - name: 產生並上傳晨報
+        run: python -m digest
+
+      - name: 保活：重新啟用排程
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable digest.yml -R "$GITHUB_REPOSITORY" || true
+
+      - name: 保活：超過 50 天沒 commit 就推空 commit
+        if: always()
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 50 * 86400 )) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "keepalive"
+            git push
+          fi

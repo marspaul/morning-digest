@@ -1,0 +1,8 @@
+.venv/
+secrets.env
+feedly.opml
+out/
+state/
+logs/
+rclone/
+__pycache__/

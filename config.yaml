@@ -1,0 +1,75 @@
+# 晨報設定
+
+interests: |
+  嵌入式系統：MCU、ESP32、RTOS、韌體、電子紙、開發板、RISC-V（給開發者的硬體與技術，消費性產品歸 3C）
+  AI 軟體與硬體：LLM、AI 晶片與 GPU、邊緣 AI、AI 開發工具
+  股市：台股、美股、半導體與科技股、總體經濟對市場的影響
+  加密貨幣：比特幣、以太坊、ETF、監管、交易所
+  3C：手機、穿戴裝置、智慧手錶、追蹤器、筆電、平板、相機等消費性電子新品與評測
+  遊戲：新作消息、評測、產業動態、主機與 PC 遊戲
+  不要：八卦、純廣告、促銷優惠
+
+categories: [嵌入式, AI, 3C, 遊戲, 股市, 加密貨幣]
+
+hours: 24              # 抓幾小時內的文章
+monday_hours: 72       # 週一把週末也補進來
+max_articles: 42
+max_per_category: 10
+min_score: 6           # Gemini 給 0~10 分，低於這個不收
+
+gemini:
+  # 依序嘗試，前一個不存在、忙碌或沒有免費額度就換下一個
+  score_model: [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash]   # 打分數，量大要快
+  summary_model: [gemini-3.5-flash, gemini-2.5-flash, gemini-3.5-flash-lite]                                # 中文摘要，一次 30 篇
+  api_key_env: GEMINI_API_KEY   # 從環境變數或 secrets.env 讀
+  batch_size: 50
+
+feeds:
+  - {name: Hackaday, url: "https://hackaday.com/blog/feed/", category: 嵌入式}
+  - {name: CNX Software, url: "https://www.cnx-software.com/feed/", category: 嵌入式}
+  - {name: Espressif Developer, url: "https://developer.espressif.com/blog/index.xml", category: 嵌入式}
+  - {name: Embedded.com, url: "https://www.embedded.com/feed/", category: 嵌入式}
+  - {name: Hacker News, url: "https://hnrss.org/frontpage?points=150", category: AI}
+  - {name: Simon Willison, url: "https://simonwillison.net/atom/everything/", category: AI}
+  - {name: Tom's Hardware, url: "https://www.tomshardware.com/feeds/all", category: AI}
+  - {name: ServeTheHome, url: "https://www.servethehome.com/feed/", category: AI}
+  - {name: Yahoo 台股, url: "https://tw.stock.yahoo.com/rss?category=tw-market", category: 股市}
+  - {name: Yahoo 國際股市, url: "https://tw.stock.yahoo.com/rss?category=intl-markets", category: 股市}
+  - {name: 中央社財經, url: "https://feeds.feedburner.com/rsscna/finance", category: 股市}
+  - {name: Cointelegraph, url: "https://cointelegraph.com/rss", category: 加密貨幣}
+  - {name: 動區動趨, url: "https://www.blocktempo.com/feed/", category: 加密貨幣}
+  - {name: 鏈新聞, url: "https://www.abmedia.io/feed", category: 加密貨幣}
+  # Threads 走 RSSHub，上 NAS 後換成自己的 RSSHub 網址
+  # - {name: "Threads @帳號", url: "http://192.168.88.111:1200/threads/帳號", category: AI}
+
+# 沒有 Gemini key 時用關鍵字粗篩
+keywords:
+  嵌入式: [esp32, mcu, microcontroller, firmware, rtos, risc-v, arm, cortex, e-paper, e-ink, 電子紙, embedded, 嵌入式, raspberry, stm32, nrf, zephyr, 開發板]
+  AI: [ai, llm, gpt, claude, gemini, nvidia, gpu, npu, model, inference, 人工智慧, 輝達, openai, anthropic, agent]
+  股市: [台股, 美股, 加權, 半導體, 台積電, 外資, 聯準會, fed, 殖利率, 財報, 營收, 指數, nasdaq, 費半]
+  3C: [iphone, pixel, galaxy, samsung, 三星, 手機, 智慧手錶, smartwatch, 筆電, laptop, 平板, ipad, 相機, 耳機, 穿戴]
+  遊戲: [遊戲, game, gaming, switch, playstation, ps5, xbox, steam, 任天堂, nintendo, 手遊, 電玩, 實況]
+  加密貨幣: [bitcoin, btc, ethereum, eth, crypto, 比特幣, 以太坊, 加密, 幣, etf, stablecoin, 穩定幣]
+
+# 有些網站全文擷取會混進「相關新聞」，指定文章本體的 XPath
+site_containers:
+  yahoo.com: '//div[contains(@class,"atoms")]'
+
+image:
+  max_width: 800
+  max_height: 1000
+  max_per_article: 6
+  jpeg_quality: 70
+
+output:
+  dir: out
+  keep_days: 14
+
+opml: feedly.opml          # Feedly 匯出的訂閱，放在專案目錄
+opml_skip_folders: [2ch, 攝影, 旅遊, 星座, fun, friends, History, Design]
+
+upload:
+  local_dirs: []          # 例如 D:/Dropbox/晨報（同步軟體會幫你上傳）
+  rclone_remotes: [gdrive:晨報]   # 需先 rclone config 建立名為 gdrive 的 remote
+  remote_keep_days: 14    # 雲端上超過幾天的 digest-*.epub 刪掉
+  state_remote: gdrive:晨報/.state   # 已讀紀錄放雲端，本機和 GitHub Actions 共用

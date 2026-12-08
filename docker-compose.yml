@@ -1,0 +1,12 @@
+services:
+  digest:
+    build: .
+    image: morning-digest
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./secrets.env:/app/secrets.env:ro
+      - ./feedly.opml:/app/feedly.opml:ro
+      - ./out:/app/out
+      - ./state:/app/state
+      - ./logs:/app/logs
+      - ./rclone:/root/.config/rclone
