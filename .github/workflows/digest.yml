@@ -17,11 +17,6 @@ jobs:
   digest:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    services:
-      rsshub:   # 給 Threads 搜尋用，只在這次執行裡存在
-        image: diygod/rsshub:latest
-        ports:
-          - 1200:1200
     env:
       DIGEST_PUBLIC_LOG: "1"
       TZ: Asia/Taipei
