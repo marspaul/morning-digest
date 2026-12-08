@@ -2,7 +2,7 @@
 
 每天早上抓 RSS，用 Gemini 依興趣挑文章，產生含全文和灰階圖片的 EPUB，給電子紙閱讀器和 Calibre 看。
 
-流程：抓 RSS → Gemini 打分數（沒 key 就用關鍵字）→ 每類最多 10 篇、總共最多 42 篇 → 抓全文與圖片 → Gemini 寫中文標題與摘要 → EPUB → 上傳 Google Drive
+流程：抓 RSS → Gemini 打分數（沒 key 就用關鍵字）→ 每類最多 10 篇、總共最多 50 篇 → 抓全文與圖片 → Gemini 寫中文標題與摘要 → EPUB → 上傳 Google Drive
 
 ## 每天怎麼跑
 
@@ -15,8 +15,10 @@ GitHub 排程在尖峰時段可能延遲 10～30 分鐘。
 
 ## 分類與來源
 
-- 分類：嵌入式、AI、3C、遊戲、股市、加密貨幣（`config.yaml` 的 `categories`、`interests`）
-- 來源：`config.yaml` 的 14 個預設來源，加上 Feedly 匯出的訂閱（`feedly.opml`）
+- 分類：LLM、嵌入式、AI、3C、遊戲、股市、加密貨幣（`config.yaml` 的 `categories`、`interests`），分類由 Gemini 依內容判斷，跟文章來自哪個網站無關
+  - LLM：模型與產品本身的消息（Claude、Gemini、ChatGPT、Grok、DeepSeek…）；AI：晶片、邊緣 AI、產業與政策
+- 來源：`config.yaml` 的預設來源（含 Hacker News 上 LLM 關鍵字、30 分以上的貼文），加上 Feedly 匯出的訂閱（`feedly.opml`）
+- 試過但拿掉的：Threads（用 RSSHub 抓得到，但內容多半是業配）、Reddit（官方 API 要審核，RSS 被擋）
 - `opml_skip_folders`：不讀的 Feedly 資料夾（2ch、攝影、旅遊…）
 - `exclude_feeds`：網址含這些字的來源不抓。36氪會擋自動程式，已排除
 - `site_containers`：全文會混進「相關新聞」的網站，指定文章本體的 XPath（目前是 Yahoo）
@@ -107,4 +109,3 @@ run.bat --no-ai                  不呼叫 Gemini
    cd /volume1/docker/morning-digest && docker compose run --rm digest
    ```
    （DSM 版本不同，指令可能是 `docker-compose`，先用 SSH 手動跑一次確認）
-4. Threads 要靠 RSSHub，架好後在 `config.yaml` 的 `feeds` 加 `http://NAS:1200/threads/帳號`
