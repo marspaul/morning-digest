@@ -152,10 +152,21 @@ def rebuild_tables(body, page_html):
                 break
 
 
+BLOCK_PAGE_MARKERS = ("安全检测", "安全檢測", "Just a moment", "Checking your browser",
+                      "enable JavaScript", "Enable JavaScript", "verify you are human", "Access denied")
+
+
+def is_block_page(extracted):
+    text = lxml_html.fromstring(extracted).text_content()
+    return len(text) < 400 and any(m in text for m in BLOCK_PAGE_MARKERS)
+
+
 def fetch_article(item, img_cfg, containers):
     try:
         resp = requests.get(item.url, headers=HEADERS, timeout=25)
         resp.raise_for_status()
+        if (resp.encoding or "").lower() in ("", "iso-8859-1"):
+            resp.encoding = resp.apparent_encoding   # 沒標編碼時 requests 會當 latin-1，中文變亂碼
         page_html = narrow_to_container(resp.text, item.url, containers)
         extracted = trafilatura.extract(
             page_html, output_format="html", include_images=True,
@@ -165,6 +176,9 @@ def fetch_article(item, img_cfg, containers):
                     type(exc).__name__ if PUBLIC_LOG else exc)
         return
     if not extracted:
+        return
+    if is_block_page(extracted):
+        log.warning("全文被網站擋下（驗證頁），改用 RSS 摘要")
         return
     root = lxml_html.fromstring(extracted)
     body = root.find("body")
