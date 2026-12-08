@@ -2,15 +2,15 @@
 
 interests: |
   嵌入式系統：MCU、ESP32、RTOS、韌體、電子紙、開發板、RISC-V（給開發者的硬體與技術，消費性產品歸 3C）
-  AI 軟體與硬體：LLM、AI 晶片與 GPU、邊緣 AI、AI 開發工具
+  AI 軟體與硬體：AI 晶片與 GPU、邊緣 AI、AI 產業與政策（LLM 模型與產品本身的消息歸 LLM）
   股市：台股、美股、半導體與科技股、總體經濟對市場的影響
   加密貨幣：比特幣、以太坊、ETF、監管、交易所
-  Claude：Claude、Anthropic 的新聞、使用心得與Hacker News 上的熱門討論
+  LLM：大型語言模型本身與其產品的新聞、新功能、評測、使用心得、社群熱門討論，例如 Claude、Gemini、ChatGPT、Grok、DeepSeek、Llama、Qwen
   3C：手機、穿戴裝置、智慧手錶、追蹤器、筆電、平板、相機等消費性電子新品與評測
   遊戲：新作消息、評測、產業動態、主機與 PC 遊戲
   不要：八卦、純廣告、促銷優惠
 
-categories: [Claude, 嵌入式, AI, 3C, 遊戲, 股市, 加密貨幣]
+categories: [LLM, 嵌入式, AI, 3C, 遊戲, 股市, 加密貨幣]
 
 hours: 24              # 抓幾小時內的文章
 monday_hours: 72       # 週一把週末也補進來
@@ -40,7 +40,7 @@ feeds:
   - {name: Cointelegraph, url: "https://cointelegraph.com/rss", category: 加密貨幣}
   - {name: 動區動趨, url: "https://www.blocktempo.com/feed/", category: 加密貨幣}
   - {name: 鏈新聞, url: "https://www.abmedia.io/feed", category: 加密貨幣}
-  - {name: "Hacker News：Claude", url: "https://hnrss.org/newest?q=Claude+OR+Anthropic&points=30", category: Claude}
+  - {name: "Hacker News：LLM", url: "https://hnrss.org/newest?q=Claude+OR+Anthropic+OR+Gemini+OR+ChatGPT+OR+OpenAI+OR+Grok+OR+DeepSeek+OR+Llama+OR+Qwen+OR+LLM&points=30", category: LLM}
 
 # 沒有 Gemini key 時用關鍵字粗篩
 keywords:
