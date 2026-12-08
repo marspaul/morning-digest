@@ -93,6 +93,14 @@ def clean_body(body, title):
                     node.drop_tree()
                 node = parent
             break
+    # 「延伸閱讀：某篇標題」這種單行推薦
+    for el in list(body.iter("li", "p")):
+        text = el.text_content().strip()
+        if any(text.startswith(m + "：") or text.startswith(m + ":") for m in RELATED_MARKERS):
+            parent = el.getparent()
+            el.drop_tree()
+            if parent is not None and parent.tag in ("ul", "ol") and len(parent) == 0:
+                parent.drop_tree()
     for el in body.iter(tag=etree.Element):
         if el.text:
             el.text = BLOCK_BARS.sub("－", el.text)
