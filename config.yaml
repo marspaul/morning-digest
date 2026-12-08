@@ -44,6 +44,7 @@ feeds:
 
 # 沒有 Gemini key 時用關鍵字粗篩
 keywords:
+  LLM: [llm, claude, anthropic, gemini, chatgpt, gpt-, openai, grok, deepseek, llama, qwen, 大型語言模型, 語言模型]
   嵌入式: [esp32, mcu, microcontroller, firmware, rtos, risc-v, arm, cortex, e-paper, e-ink, 電子紙, embedded, 嵌入式, raspberry, stm32, nrf, zephyr, 開發板]
   AI: [ai, llm, gpt, claude, gemini, nvidia, gpu, npu, model, inference, 人工智慧, 輝達, openai, anthropic, agent]
   股市: [台股, 美股, 加權, 半導體, 台積電, 外資, 聯準會, fed, 殖利率, 財報, 營收, 指數, nasdaq, 費半]
