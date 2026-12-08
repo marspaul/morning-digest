@@ -5,15 +5,16 @@ interests: |
   AI 軟體與硬體：LLM、AI 晶片與 GPU、邊緣 AI、AI 開發工具
   股市：台股、美股、半導體與科技股、總體經濟對市場的影響
   加密貨幣：比特幣、以太坊、ETF、監管、交易所
+  Claude：Claude、Anthropic 的新聞、使用心得與社群熱門討論（Hacker News、Threads）
   3C：手機、穿戴裝置、智慧手錶、追蹤器、筆電、平板、相機等消費性電子新品與評測
   遊戲：新作消息、評測、產業動態、主機與 PC 遊戲
   不要：八卦、純廣告、促銷優惠
 
-categories: [嵌入式, AI, 3C, 遊戲, 股市, 加密貨幣]
+categories: [Claude, 嵌入式, AI, 3C, 遊戲, 股市, 加密貨幣]
 
 hours: 24              # 抓幾小時內的文章
 monday_hours: 72       # 週一把週末也補進來
-max_articles: 42
+max_articles: 50
 max_per_category: 10
 min_score: 6           # Gemini 給 0~10 分，低於這個不收
 
@@ -39,8 +40,9 @@ feeds:
   - {name: Cointelegraph, url: "https://cointelegraph.com/rss", category: 加密貨幣}
   - {name: 動區動趨, url: "https://www.blocktempo.com/feed/", category: 加密貨幣}
   - {name: 鏈新聞, url: "https://www.abmedia.io/feed", category: 加密貨幣}
-  # Threads 走 RSSHub，上 NAS 後換成自己的 RSSHub 網址
-  # - {name: "Threads @帳號", url: "http://192.168.88.111:1200/threads/帳號", category: AI}
+  - {name: "Hacker News：Claude", url: "https://hnrss.org/newest?q=Claude+OR+Anthropic&points=30", category: Claude}
+  # Threads 走 RSSHub：GitHub Actions 會在同一台機器上啟動 RSSHub 容器（見 workflow），本機跑時抓不到是正常的
+  - {name: "Threads：claude", url: "http://localhost:1200/threads/search/claude", category: Claude}
 
 # 沒有 Gemini key 時用關鍵字粗篩
 keywords:
