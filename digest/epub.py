@@ -10,9 +10,9 @@ CSS = """
 body { font-family: serif; line-height: 1.6; }
 h1 { font-size: 1.4em; margin: 0.2em 0 0.4em; }
 h2 { font-size: 1.15em; margin: 1em 0 0.3em; }
-.meta { font-size: 0.8em; color: #555; margin-bottom: 0.6em; }
-.summary { border-left: 4px solid #333; padding: 0.3em 0.6em; margin: 0.6em 0 1em; background: #eee; }
-.orig { font-size: 0.85em; color: #444; }
+.meta { font-size: 0.8em; margin-bottom: 0.6em; }
+.summary { border: 1px solid currentColor; border-left-width: 4px; padding: 0.3em 0.6em; margin: 0.6em 0 1em; }
+.orig { font-size: 0.85em; font-style: italic; }
 .link { font-size: 0.8em; word-break: break-all; }
 img { max-width: 100%; height: auto; display: block; margin: 0.6em auto; }
 ul.index { padding-left: 1.2em; }
