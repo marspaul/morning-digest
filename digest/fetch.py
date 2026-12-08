@@ -218,7 +218,8 @@ def drop_shared_images(items, max_per_article):
 def fetch_all(items, img_cfg, containers=None):
     containers = containers or {}
     with ThreadPoolExecutor(max_workers=6) as pool:
-        list(pool.map(lambda i: fetch_article(i, img_cfg, containers), items))
+        list(pool.map(lambda i: fetch_article(i, img_cfg, containers), [i for i in items if i.fulltext]))
     drop_shared_images(items, img_cfg["max_per_article"])
-    ok = sum(1 for i in items if i.body_html)
-    log.info("全文 %d/%d，圖片 %d 張", ok, len(items), sum(len(i.images) for i in items))
+    wanted = [i for i in items if i.fulltext]
+    ok = sum(1 for i in wanted if i.body_html)
+    log.info("全文 %d/%d，圖片 %d 張", ok, len(wanted), sum(len(i.images) for i in items))

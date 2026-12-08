@@ -35,7 +35,8 @@ def article_page(n, item, tz):
     title = item.title_zh or item.title
     orig = f'<p class="orig">{escape(item.title)}</p>' if item.title_zh and item.title_zh != item.title else ""
     summary = f'<div class="summary">{escape(item.summary_zh)}</div>' if item.summary_zh else ""
-    body = item.body_html or f"<p>{escape(item.summary)}</p><p>（無法取得全文，請開原文連結）</p>"
+    note = "" if not item.fulltext else "<p>（無法取得全文，請開原文連結）</p>"
+    body = item.body_html or f"<p>{escape(item.summary)}</p>{note}"
     page = epub.EpubHtml(title=title, file_name=f"a{n:02d}.xhtml", lang="zh-TW")
     page.content = f"""<html><head><title>{escape(title)}</title></head><body>
 <h1>{escape(title)}</h1>

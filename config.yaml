@@ -42,7 +42,7 @@ feeds:
   - {name: 鏈新聞, url: "https://www.abmedia.io/feed", category: 加密貨幣}
   - {name: "Hacker News：Claude", url: "https://hnrss.org/newest?q=Claude+OR+Anthropic&points=30", category: Claude}
   # Threads 走 RSSHub：GitHub Actions 會在同一台機器上啟動 RSSHub 容器（見 workflow），本機跑時抓不到是正常的
-  - {name: "Threads：claude", url: "http://localhost:1200/threads/search/claude", category: Claude}
+  - {name: "Threads：claude", url: "http://localhost:1200/threads/search/claude", category: Claude, fulltext: false}
 
 # 沒有 Gemini key 時用關鍵字粗篩
 keywords:

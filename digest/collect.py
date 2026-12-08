@@ -32,6 +32,7 @@ class Item:
     title_zh: str = ""
     summary_zh: str = ""
     brief_zh: str = ""
+    fulltext: bool = True   # 社群貼文（Threads）RSS 本身就是全文，不另外抓網頁
     body_html: str = ""
     images: list = field(default_factory=list)
 
@@ -102,7 +103,8 @@ def collect(cfg, seen_urls, now):
                 title=title,
                 url=url,
                 published=published,
-                summary=strip_html(entry.get("summary", ""))[:600],
+                summary=strip_html(entry.get("summary", ""))[:600 if feed.get("fulltext", True) else 2000],
+                fulltext=feed.get("fulltext", True),
             ))
             kept += 1
         if kept:
