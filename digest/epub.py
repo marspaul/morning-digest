@@ -15,6 +15,10 @@ h2 { font-size: 1.15em; margin: 1em 0 0.3em; }
 .orig { font-size: 0.85em; font-style: italic; }
 .link { font-size: 0.8em; word-break: break-all; }
 img { max-width: 100%; height: auto; display: block; margin: 0.6em auto; }
+table { border-collapse: collapse; width: 100%; margin: 0.6em 0; }
+td, th { border: 1px solid currentColor; padding: 0.2em 0.4em; vertical-align: middle; }
+td p, th p { margin: 0; }
+td img { max-width: 8em; margin: 0.2em auto; }
 ul.index { padding-left: 1.2em; }
 ul.index li { margin-bottom: 0.5em; }
 """

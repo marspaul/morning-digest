@@ -65,6 +65,85 @@ def narrow_to_container(page_html, url, containers):
     return f"<html><body><article>{inner}</article></body></html>"
 
 
+RELATED_MARKERS = ("延伸報導", "延伸閱讀", "相關新聞", "相關文章", "相關報導", "推薦閱讀", "更多報導",
+                   "看更多", "Related", "Read more", "Read More", "You may also like", "More from")
+BLOCK_BARS = re.compile("[▁-█]")   # ▂ 這類方塊字元在部分字型顯示成亂碼，網站拿來表示「持平」
+
+
+def normalized(text):
+    return re.sub(r"\s+", "", text or "")
+
+
+def clean_body(body, title):
+    """拿掉重複的標題、文末的延伸閱讀，和顯示不出來的方塊字元"""
+    for heading in body.iter("h1", "h2"):
+        if normalized(heading.text_content()) == normalized(title):
+            heading.drop_tree()
+        break
+    for el in list(body.iter("h2", "h3", "h4", "h5", "h6", "p", "div")):
+        text = el.text_content().strip()
+        if len(text) <= 12 and any(text.startswith(m) for m in RELATED_MARKERS):
+            # 從標記往上每一層都刪掉「後面的兄弟」，前面的內文不動
+            node = el
+            while node is not body and node.getparent() is not None:
+                for sibling in list(node.itersiblings()):
+                    sibling.drop_tree()
+                parent = node.getparent()
+                if node is el:
+                    node.drop_tree()
+                node = parent
+            break
+    for el in body.iter(tag=etree.Element):
+        if el.text:
+            el.text = BLOCK_BARS.sub("－", el.text)
+        if el.tail:
+            el.tail = BLOCK_BARS.sub("－", el.tail)
+
+
+def cell_text(cell):
+    texts = [t.strip() for t in cell.xpath(".//text()[not(ancestor::script) and not(ancestor::style)]")]
+    return " ".join(t for t in texts if t)
+
+
+def simple_table(orig):
+    """原網頁表格 → 每格只留文字和第一張圖，避免巢狀 div 被擷取器丟掉"""
+    table = etree.Element("table")
+    for row in orig.iter("tr"):
+        tr = etree.SubElement(table, "tr")
+        for cell in row:
+            if cell.tag not in ("td", "th"):
+                continue
+            td = etree.SubElement(tr, cell.tag)
+            img = next(iter(cell.iter("img")), None)
+            if img is not None and (img.get("src") or img.get("data-src")):
+                etree.SubElement(td, "img", src=img.get("data-src") or img.get("src"))
+            text = cell_text(cell)
+            if text:
+                p = etree.SubElement(td, "p")
+                p.text = text
+    return table
+
+
+def rebuild_tables(body, page_html):
+    tables = body.findall(".//table")
+    if not tables:
+        return
+    originals = lxml_html.fromstring(page_html).xpath("//table[not(ancestor::table)]")
+    used = set()
+
+    def header(tb):
+        row = next(iter(tb.iter("tr")), None)
+        return normalized(cell_text(row)) if row is not None else ""
+
+    for table in tables:
+        first = header(table)
+        for n, orig in enumerate(originals):
+            if n not in used and first and header(orig) == first:
+                used.add(n)
+                table.getparent().replace(table, simple_table(orig))
+                break
+
+
 def fetch_article(item, img_cfg, containers):
     try:
         resp = requests.get(item.url, headers=HEADERS, timeout=25)
@@ -86,6 +165,8 @@ def fetch_article(item, img_cfg, containers):
     for el in body.iter(tag=etree.Element):
         for attr in ("class", "style", "id"):
             el.attrib.pop(attr, None)
+    rebuild_tables(body, page_html)
+    clean_body(body, item.title)
     localize_images(item, body, img_cfg)
     parts = []
     if body.text and body.text.strip():

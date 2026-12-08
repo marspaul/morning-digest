@@ -58,7 +58,7 @@ site_containers:
 image:
   max_width: 800
   max_height: 1000
-  max_per_article: 6
+  max_per_article: 12
   jpeg_quality: 70
 
 output:
