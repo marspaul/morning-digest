@@ -31,6 +31,7 @@ class Item:
     category: str = ""
     title_zh: str = ""
     summary_zh: str = ""
+    brief_zh: str = ""
     body_html: str = ""
     images: list = field(default_factory=list)
 
@@ -109,4 +110,4 @@ def collect(cfg, seen_urls, now):
             if not PUBLIC_LOG:
                 log.info("%s：%d 則（共 %d）", feed["name"], kept, len(entries))
     log.info("收集 %d 則（%d 小時內，%d/%d 個來源有新文章）", len(items), hours, active, len(results))
-    return items
+    return items, results

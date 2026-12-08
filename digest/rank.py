@@ -62,15 +62,66 @@ SCORE_PROMPT = """你是我的新聞編輯。我的興趣：
 """
 
 SUMMARY_PROMPT = """請替下面每篇文章寫繁體中文（台灣用語）的標題與摘要。
-- title_zh：中文標題，原本就是中文的話保留原意即可
+- title_zh：繁體中文標題；英文、日文、簡體中文都要翻成繁體中文，原本就是繁體中文的保留原意即可
 - summary_zh：2~3 句重點摘要，不要加評論，數字保留
+- brief_zh：一句話重點，25 字以內，給目錄用
 - 公司、產品、人名沒有通用中文譯名的，保留原文（例如 Waveshare、M5Stack），不要自己音譯
 
-只回傳 JSON 陣列，格式：[{{"id": 數字, "title_zh": "...", "summary_zh": "..."}}]
+只回傳 JSON 陣列，格式：[{{"id": 數字, "title_zh": "...", "summary_zh": "...", "brief_zh": "..."}}]
 
 文章：
 {articles}
 """
+
+
+DEDUPE_PROMPT = """下面是今天候選的新聞（JSON）。找出「報導同一件事」的文章，
+每組只保留資訊最完整的一則，其餘列為要移除。不同事件即使主題相近也不要移除。
+
+只回傳 JSON：{{"remove": [要移除的 id]}}
+
+文章：
+{articles}
+"""
+
+HIGHLIGHT_PROMPT = """下面是今天晨報的文章（JSON）。挑出最重要的 5 件事，
+每件寫一句繁體中文（台灣用語）重點，40 字以內，數字保留，不要加評論。
+同一件事不要重複，盡量涵蓋不同分類。
+
+只回傳 JSON 陣列，格式：[{{"id": 文章 id, "text": "重點"}}]
+
+文章：
+{articles}
+"""
+
+
+def dedupe_with_gemini(items, cfg, gemini):
+    """評分是分批做的，跨批的同一事件要在這裡再併一次"""
+    eligible = [i for i in items if i.score >= cfg["min_score"] and i.category in cfg["categories"]]
+    candidates = sorted(eligible, key=lambda i: -i.score)[:cfg["max_articles"] * 2]
+    if len(candidates) < 2:
+        return
+    articles = json.dumps(
+        [{"id": i.id, "title": i.title, "summary": i.summary[:150]} for i in candidates], ensure_ascii=False)
+    result = gemini.ask_json(DEDUPE_PROMPT.format(articles=articles))
+    remove = {int(x) for x in result.get("remove", []) if str(x).isdigit()} if isinstance(result, dict) else set()
+    removed = 0
+    for item in candidates:
+        if item.id in remove:
+            item.score = -1
+            removed += 1
+    log.info("跨批去重：%d 則候選，移除 %d 則重複", len(candidates), removed)
+
+
+def highlights_with_gemini(items, gemini):
+    articles = json.dumps(
+        [{"id": i.id, "category": i.category, "title": i.title_zh or i.title, "summary": i.summary_zh or i.summary[:200]}
+         for i in items], ensure_ascii=False)
+    by_id = {item.id: item for item in items}
+    rows = gemini.ask_json(HIGHLIGHT_PROMPT.format(articles=articles), max_attempts=SUMMARY_ATTEMPTS)
+    highlights = [(by_id[int(r["id"])], r["text"]) for r in rows
+                  if str(r.get("id")).isdigit() and int(r["id"]) in by_id and r.get("text")][:5]
+    log.info("今日重點 %d 則", len(highlights))
+    return highlights
 
 
 def score_with_gemini(items, cfg, gemini):
@@ -143,5 +194,6 @@ def summarize_with_gemini(items, gemini):
             if item:
                 item.title_zh = row.get("title_zh", "")
                 item.summary_zh = row.get("summary_zh", "")
+                item.brief_zh = row.get("brief_zh", "")
                 done += 1
     log.info("中文摘要 %d/%d 篇", done, len(items))

@@ -1,4 +1,5 @@
 import logging
+import re
 from html import escape
 from itertools import groupby
 
@@ -20,7 +21,9 @@ td, th { border: 1px solid currentColor; padding: 0.2em 0.4em; vertical-align: m
 td p, th p { margin: 0; }
 td img { max-width: 8em; margin: 0.2em auto; }
 ul.index { padding-left: 1.2em; }
-ul.index li { margin-bottom: 0.5em; }
+ul.index li, ol.highlights li { margin-bottom: 0.5em; }
+.brief { display: block; font-size: 0.85em; }
+ol.highlights { padding-left: 1.4em; border-bottom: 1px solid currentColor; padding-bottom: 0.6em; }
 """
 
 
@@ -45,11 +48,23 @@ def article_page(n, item, tz):
     return page
 
 
-def index_page(date_text, groups, pages):
+def brief_of(item):
+    if item.brief_zh:
+        return item.brief_zh
+    first = re.split(r"(?<=[。！？])", item.summary_zh or "", maxsplit=1)[0]
+    return first[:60]
+
+
+def index_page(date_text, groups, pages, highlights):
     sections = []
+    if highlights:
+        rows = "".join(f'<li><a href="{pages[i.id].file_name}">{escape(text)}</a></li>' for i, text in highlights)
+        sections.append(f'<h2>今日重點</h2><ol class="highlights">{rows}</ol>')
     for category, items in groups:
         rows = "".join(
-            f'<li><a href="{pages[i.id].file_name}">{escape(i.title_zh or i.title)}</a></li>' for i in items)
+            f'<li><a href="{pages[i.id].file_name}">{escape(i.title_zh or i.title)}</a>'
+            + (f'<span class="brief">{escape(brief_of(i))}</span>' if brief_of(i) else "") + "</li>"
+            for i in items)
         sections.append(f"<h2>{escape(category)}（{len(items)}）</h2><ul class=\"index\">{rows}</ul>")
     page = epub.EpubHtml(title="目錄", file_name="index.xhtml", lang="zh-TW")
     page.content = f"""<html><head><title>晨報 {date_text}</title></head><body>
@@ -59,7 +74,7 @@ def index_page(date_text, groups, pages):
     return page
 
 
-def build_epub(items, path, date_text, tz):
+def build_epub(items, path, date_text, tz, highlights=None):
     book = epub.EpubBook()
     book.set_identifier(f"morning-{path.stem}")  # 每個檔案不同 ID，Calibre 才不會把同一天的重跑當成同一本
     book.set_title(f"晨報 {date_text}")
@@ -85,7 +100,7 @@ def build_epub(items, path, date_text, tz):
                                             media_type="image/jpeg", content=data))
 
     groups = [(c, list(g)) for c, g in groupby(items, key=lambda i: i.category)]
-    index = index_page(date_text, groups, pages)
+    index = index_page(date_text, groups, pages, highlights or [])
     index.add_item(style)
     book.add_item(index)
 

@@ -12,7 +12,9 @@ from .collect import collect
 from .epub import build_epub
 from .fetch import fetch_all
 from .opml import load_opml, merge_feeds
-from .rank import Gemini, score_with_gemini, score_with_keywords, select, summarize_with_gemini
+from .health import active_feeds, load_health, save_health, update_health
+from .rank import (Gemini, dedupe_with_gemini, highlights_with_gemini, score_with_gemini,
+                   score_with_keywords, select, summarize_with_gemini)
 from .collect import PUBLIC_LOG
 from .upload import cleanup, pull_state, push_state, remote_has, upload
 
@@ -78,8 +80,18 @@ def main():
     if state_remote:
         pull_state(state_remote, seen_path)
     seen = load_seen(seen_path, now)
+    health_path = seen_path.parent / "feed-health.json"
+    if state_remote:
+        pull_state(state_remote, health_path)
+    health = load_health(health_path)
+    today = now.date().isoformat()
+    cfg["feeds"] = active_feeds(cfg["feeds"], health, today)
 
-    items = collect(cfg, seen, now)
+    items, results = collect(cfg, seen, now)
+    update_health(health, results, today)
+    save_health(health_path, health)
+    if state_remote:
+        push_state(health_path, state_remote)
     if not items:
         log.warning("沒有新文章，結束")
         return 0
@@ -102,6 +114,12 @@ def main():
     else:
         score_with_keywords(items, cfg)
 
+    if gemini:
+        try:
+            dedupe_with_gemini(items, cfg, gemini)
+        except Exception as exc:
+            log.error("跨批去重失敗，略過：%s", str(exc)[:120])
+
     chosen = select(items, cfg)
     fetch_all(chosen, cfg["image"], cfg.get("site_containers"))
 
@@ -110,6 +128,12 @@ def main():
             summarize_with_gemini(chosen, summarizer)
         except Exception as exc:
             log.error("Gemini 摘要失敗，略過摘要：%s", exc)
+    highlights = []
+    if summarizer:
+        try:
+            highlights = highlights_with_gemini(chosen, summarizer)
+        except Exception as exc:
+            log.error("今日重點失敗，略過：%s", str(exc)[:120])
 
     out_dir = ROOT / cfg["output"]["dir"]
     out_dir.mkdir(exist_ok=True)
@@ -117,7 +141,7 @@ def main():
     remotes = [] if args.no_upload else cfg["upload"].get("rclone_remotes") or []
     if out_path.exists() or any(remote_has(r, out_path.name) for r in remotes):
         out_path = out_dir / f"digest-{date_text}-{now.strftime('%H%M')}.epub"  # 同一天重跑不覆蓋
-    build_epub(chosen, out_path, now.strftime("%Y-%m-%d"), TAIPEI)
+    build_epub(chosen, out_path, now.strftime("%Y-%m-%d"), TAIPEI, highlights)
 
     ok = True
     if not args.no_upload:
