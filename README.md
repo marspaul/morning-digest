@@ -9,9 +9,9 @@
 | 時間（台灣） | 在哪 | 做什麼 |
 |---|---|---|
 | 06:20 | GitHub Actions（`.github/workflows/digest.yml`） | 產生晨報，上傳到 Google Drive 的 `晨報/`，刪除超過 14 天的晨報 |
-| 09:10 | Windows 工作機（MAV-LAPTOP）的工作排程器「晨報同步」 | `rclone sync` 把 `晨報/` 同步到 `D:\晨報\`，用 Calibre 開 |
+| 09:10 | Windows 工作機（MAV-LAPTOP）的工作排程器「晨報同步」 | 雲端沒有今天的晨報就補跑 workflow，再 `rclone sync` 把 `晨報/` 同步到 `D:\晨報\`，用 Calibre 開 |
 
-GitHub 排程在尖峰時段可能延遲 10～30 分鐘。
+GitHub 排程在尖峰時段可能延遲 10～30 分鐘，也可能整次漏掉（2026-12-09 就沒觸發），本機同步會檢查並補跑。
 
 ## 分類與來源
 
@@ -83,10 +83,12 @@ GitHub 排程在尖峰時段可能延遲 10～30 分鐘。
 
 ## 本機同步到 Calibre
 
-- Windows 工作排程器「晨報同步」，每天 09:10（電腦沒開就開機後補跑）：
-  ```
-  rclone sync gdrive:晨報 D:\晨報 --exclude ".state/**" --log-file D:\claude\morning-digest\logs\sync.log
-  ```
+- Windows 工作排程器「晨報同步」，每天 09:10（電腦沒開就開機後補跑），執行 `sync.ps1`：
+  1. 雲端沒有今天的 `digest-YYYYMMDD*.epub`（GitHub 排程漏跑），就 `gh workflow run` 補跑並等它跑完；已經有 run 在跑就直接等
+  2. `rclone sync gdrive:晨報 D:\晨報 --exclude ".state/**"`
+  - 紀錄寫在 `logs\sync.log`，腳本自己的訊息標 `[check]`
+  - 排程動作：`powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File D:\claude\morning-digest\sync.ps1`
+  - `sync.ps1` 要存成 UTF-8 with BOM（PowerShell 5.1 才讀得懂中文），而且使用者要有讀取權限，排程器才跑得動
 - `D:\晨報\` 跟雲端保持一致，**不要放自己的檔案**，雲端沒有的會被刪掉
 - 用 Calibre E-book viewer 直接開檔就好，不要用 Calibre 的「自動新增」監看這個資料夾：它匯入後會刪掉原檔
 
