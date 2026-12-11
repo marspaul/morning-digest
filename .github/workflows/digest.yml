@@ -47,7 +47,20 @@ jobs:
           mkdir -p ~/.config/rclone
           printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
 
+      # GitHub 排程常延遲好幾小時，這時本機 09:10 的同步已經補跑過，就不再產生一份
+      - name: 排程觸發時，雲端已有今天的晨報就跳過
+        id: check
+        if: github.event_name == 'schedule'
+        run: |
+          today=$(date +%Y%m%d)
+          found=$(rclone lsf gdrive:晨報 --files-only --max-depth 1 --include "digest-${today}*.epub" || true)
+          if [ -n "$found" ]; then
+            echo "雲端已有今天的晨報，跳過"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 產生並上傳晨報
+        if: steps.check.outputs.skip != 'true'
         run: python -m digest
 
       - name: 保活：重新啟用排程
